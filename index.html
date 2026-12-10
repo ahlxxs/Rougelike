@@ -132,21 +132,45 @@ function vine(x,vx,y,len,t){x.fillStyle=t.v;x.fillRect(vx,y,1,len);for(let k=3;k
 function bgBuild(th,roomW){
  const[sky,s]=mk(VW,VH);let gr=s.createLinearGradient(0,0,0,VH);th.sky.forEach((c,i)=>gr.addColorStop(i/2,c));s.fillStyle=gr;s.fillRect(0,0,VW,VH);
  if(th.sun){const{x,y,r,c}=th.sun;gr=s.createRadialGradient(x*VW,y*VH,r*.6,x*VW,y*VH,r*3.2);gr.addColorStop(0,c+'b0');gr.addColorStop(1,c+'00');s.fillStyle=gr;s.fillRect(0,0,VW,VH);s.fillStyle=c;s.beginPath();s.arc(x*VW,y*VH,r,0,7);s.fill()}
- if(th.rays){s.fillStyle='#ffffff1c';for(let k=0;k<4;k++){const x=rnd(40,VW+60);s.beginPath();s.moveTo(x,0);s.lineTo(x+rnd(12,30),0);s.lineTo(x-50,VH);s.lineTo(x-90,VH);s.fill()}}
  s.fillStyle=th.cloud;s.globalAlpha=.75;for(let k=0;k<6;k++)blob(s,rnd(0,VW),rnd(VH*.35,VH*.8),rnd(18,34),7);s.globalAlpha=1;
- const L=[[.15,th.far],[.35,th.mid],[.6,th.near]].map(([par,[col,kind]],li)=>{const w=Math.ceil(roomW*par+VW+40),[c,x]=mk(w,VH);x.fillStyle=col;
-  if(li<2)for(let cx=rnd(-20,20);cx<w;cx+=rnd(30,70)*(li+1)){const h=rnd(45,100)+li*25,k=kind==='mix'?pick(['tree','ruin']):kind;
-   if(k==='tree')tree(x,cx,VH,h,rnd(14,24)+li*7);else ruin(x,cx,VH,rnd(24,50)+li*12,h)}
+ // five depth layers: the farther, the more it melts into the fog colour
+ const near=th.near[0],DEP=[.08,.16,.27,.4,.58],L=DEP.map((par,li)=>{const w=Math.ceil(roomW*par+VW+40),[c,x]=mk(w,VH),col=mix(th.fog,near,[.2,.38,.56,.74,1][li]);x.fillStyle=col;
+  if(li<4){const kind=li<2?th.far[1]:th.mid[1],step=[34,50,74,120][li];
+   for(let cx=rnd(-20,20);cx<w;cx+=rnd(step*.7,step*1.4)){const h=rnd(40,90)+li*22,k=kind==='mix'?pick(['tree','ruin']):kind;
+    if(k==='tree')tree(x,cx,VH,h,rnd(12,20)+li*7);else ruin(x,cx,VH,rnd(22,44)+li*12,h)}
+   if(li===3)hang(x,w,w/45,col,80,1.5)}
   else for(let cx=rnd(40,120);cx<w;cx+=rnd(220,340)){
-   if(kind==='pillar'){const pw=rnd(26,44),top=rnd(40,95);x.fillStyle=col;x.fillRect(cx,top,pw,VH-top);x.fillStyle=th.t.d;x.fillRect(cx-10,top-2,pw+20,6);x.fillStyle=th.t.b;x.fillRect(cx-10,top-10,pw+20,9);x.fillStyle=th.t.l;x.fillRect(cx-10,top-10,pw+20,2);x.fillStyle=th.t.g;x.fillRect(cx-11,top-12,pw+22,3);
+   if(kind4(th)==='pillar'){const pw=rnd(26,44),top=rnd(40,95);x.fillStyle=col;x.fillRect(cx,top,pw,VH-top);x.fillStyle=th.t.d;x.fillRect(cx-10,top-2,pw+20,6);x.fillStyle=th.t.b;x.fillRect(cx-10,top-10,pw+20,9);x.fillStyle=th.t.l;x.fillRect(cx-10,top-10,pw+20,2);x.fillStyle=th.t.g;x.fillRect(cx-11,top-12,pw+22,3);
     for(let k=0;k<6;k++){x.fillStyle=pick(th.t.fl);x.fillRect(cx-8+rnd(0,pw+16),top-15,3,3)}for(let k=0;k<4;k++)vine(x,cx-8+rnd(0,pw+16)|0,top+4,rnd(15,60)|0,th.t)}
    else{const tw=rnd(18,28),red=th.red&&R()<.5;x.fillStyle=col;x.fillRect(cx-tw/2,30,tw,VH);x.fillRect(cx-tw,VH-12,tw*2,12);x.fillRect(cx,60+rnd(0,30),rnd(30,50),4);x.fillRect(cx-40,80+rnd(0,30),40,4);
     x.fillStyle=red?th.red:th.top||col;blob(x,cx,26,62,14)}}
-  if(li===2&&th.top){x.fillStyle=th.top;for(let k=0;k<w;k+=24)blob(x,k,-6,22,3);for(let k=0;k<w/40;k++)vine(x,rnd(0,w)|0,6,rnd(16,70)|0,th.t)}
-  if(li<2){gr=x.createLinearGradient(0,VH*(li?.55:.3),0,VH);gr.addColorStop(0,th.fog+'00');gr.addColorStop(1,th.fog+(li?'90':'e6'));x.fillStyle=gr;x.globalCompositeOperation='source-atop';x.fillRect(0,0,w,VH);x.globalCompositeOperation='source-over'}
+  if(li===4&&th.top){x.fillStyle=th.top;for(let k=0;k<w;k+=24)blob(x,k,-6,22,3);for(let k=0;k<w/40;k++)vine(x,rnd(0,w)|0,6,rnd(16,70)|0,th.t)}
+  if(li<4){gr=x.createLinearGradient(0,VH*(.15+li*.12),0,VH);gr.addColorStop(0,th.fog+'00');gr.addColorStop(1,th.fog+['f0','c0','90','60'][li]);x.fillStyle=gr;x.globalCompositeOperation='source-atop';x.fillRect(0,0,w,VH);x.globalCompositeOperation='source-over'}
   return[c,par]});
+ // light shafts, added on top of the far layers
+ {const par=.22,w=Math.ceil(roomW*par+VW+40),[c,x]=mk(w,VH),a=th.rays?'38':'1c';
+  for(let cx=rnd(0,120);cx<w;cx+=rnd(110,220)){const sw=rnd(10,34),sl=rnd(40,90);gr=x.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#ffffff'+a);gr.addColorStop(1,'#ffffff00');x.fillStyle=gr;
+   x.beginPath();x.moveTo(cx,0);x.lineTo(cx+sw,0);x.lineTo(cx+sw-sl,VH);x.lineTo(cx-sl-sw,VH);x.fill()}
+  L.splice(2,0,[c,par,'lighter'])}
+ // foreground: dark silhouettes that pass in front of the hero
+ const fh=VH+16,fw=Math.ceil(roomW*FP+VW+40),[fg,f]=mk(fw,fh),fc=mix(near,'#000000',.55);f.fillStyle=fc;
+ for(let cx=rnd(0,80);cx<fw;cx+=rnd(90,200)){blob(f,cx,-8,30,4);hang(f,0,2+(R()*4|0),fc,95,2,cx)}
+ for(let cx=rnd(0,100);cx<fw;cx+=rnd(120,260)){f.fillStyle=fc;blob(f,cx,fh+4,rnd(12,18),6);for(let k=0;k<8;k++)f.fillRect(cx+rnd(-28,28),fh-rnd(12,28),2,30)}
+ for(let cx=rnd(300,500);cx<fw;cx+=rnd(500,800))f.fillRect(cx,0,rnd(10,16),fh);
+ // drifting light motes: z<1.1 sit behind the foreground, larger ones blur in front as bokeh
+ const mc=MOTE[TH.indexOf(th)],[ms,m]=mk(16,16);gr=m.createRadialGradient(8,8,0,8,8,8);gr.addColorStop(0,mc);gr.addColorStop(.35,mc+'88');gr.addColorStop(1,mc+'00');m.fillStyle=gr;m.fillRect(0,0,16,16);
+ const motes=Array.from({length:40},()=>({x:rnd(0,VW+60),y:rnd(0,VH),z:rnd(.3,1.6),ph:R()*7}));
  const[vig,v]=mk(VW,VH);gr=v.createRadialGradient(VW/2,VH/2,90,VW/2,VH/2,260);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000000'+th.vig);v.fillStyle=gr;v.fillRect(0,0,VW,VH);
- return{sky,L,vig}}
+ return{sky,L,vig,fg,motes,ms}}
+const kind4=th=>th.near[1];
+const FP=1.3,MOTE=['#ffffff','#e6ffd0','#fff0f6','#fff1c4','#a8ecff'];
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+// vines with leaf beads; x0 given = cluster around it, else spread over width w
+function hang(x,w,n,col,maxL,th_,x0){x.fillStyle=col;for(let k=0;k<n;k++){const vx=x0===undefined?rnd(0,w):x0+rnd(-25,25),len=rnd(15,maxL);x.fillRect(vx,0,th_,len);
+ for(let y=4;y<len;y+=5){x.beginPath();x.arc(vx+(y%10?th_+1:-1),y,rnd(1,1.5)*th_,0,7);x.fill()}x.beginPath();x.arc(vx+th_/2,len,th_*1.6,0,7);x.fill()}}
+function drawMotes(front){const W2=VW+60;for(const m of bg.motes){if((m.z>1.1)!==front)continue;
+ const x=((m.x-cam.x*m.z+time*6*m.z)%W2+W2)%W2-30,y=((m.y-time*4*m.z+Math.sin(time+m.ph)*6)%(VH+20)+VH+20)%(VH+20)-10,sz=front?m.z*14:m.z*5;
+ g.globalAlpha=(front?.16:.6)*(.6+.4*Math.sin(time*2+m.ph));g.drawImage(bg.ms,x-sz/2,y-sz/2,sz,sz)}g.globalAlpha=1}
 
 // ---- state ----
 let map,RWt,RHt,cache,en,eb,parts,orbs,p,roomN,cam={x:0,y:0},state='title',shake=0,stop=0,time=0,kills=0,locked=true;
@@ -285,7 +309,7 @@ function boss(e,dt,dx,d){
 // ---- drawing ----
 function dr(s,x,y,flip){x=Math.round(x);y=Math.round(y);if(flip){g.save();g.translate(x+s.width,y);g.scale(-1,1);g.drawImage(s,0,0);g.restore()}else g.drawImage(s,x,y)}
 function render(){
- g.drawImage(bg.sky,0,0);for(const[c,par]of bg.L)g.drawImage(c,-Math.round(cam.x*par),-Math.round(cam.y*par));
+ g.drawImage(bg.sky,0,0);for(const[c,par,op]of bg.L){g.globalCompositeOperation=op||'source-over';g.drawImage(c,-Math.round(cam.x*par),-Math.round(cam.y*par))}g.globalCompositeOperation='source-over';
  g.save();g.translate(-Math.round(cam.x)+(shake>0?rnd(-2,2)|0:0),-Math.round(cam.y)+(shake>0?rnd(-2,2)|0:0));
  g.drawImage(cache,0,0);
  if(locked&&roomN<ROOMS)for(let j=10;j<13;j++){const X=(RWt-1)*T,Y=j*T;g.fillStyle='#2a1520';g.fillRect(X,Y,T,T);g.fillStyle='#ff4466';for(let k=2;k<T;k+=5)g.fillRect(X+k,Y,2,T)}
@@ -306,6 +330,7 @@ function render(){
  for(const b of eb){g.fillStyle=b.gr?'#9a5ad8':'#ff4466';g.fillRect(b.x-3,b.y-3,6,6);g.fillStyle='#fff';g.fillRect(b.x-1,b.y-1,2,2)}
  for(const q of parts){g.fillStyle=q.c;g.fillRect(q.x|0,q.y|0,2,2)}
  g.restore();
+ drawMotes(false);g.globalAlpha=.94;g.drawImage(bg.fg,-Math.round(cam.x*FP),-Math.round(cam.y*FP));g.globalAlpha=1;drawMotes(true);
  g.drawImage(bg.vig,0,0);
  for(let i=0;i<p.max;i++)g.drawImage(i<p.hp?S.hp:S.hpE,6+i*9,6);
  g.fillStyle=p.dashCd<=0&&(p.ground||p.canDash)?'#5ae0f0':'#2a2638';g.fillRect(6,16,10,2);
