@@ -191,7 +191,7 @@ function win(){const was=EN[F.key];run.floor++;F=null;
  else{const ks=shuffle(['blood2','bone2','ash2','eye','heart','blood2','bone2','ash2']).filter((k,i,a)=>a.indexOf(k)===i).slice(0,3);
   show('재료 수확',`쓰러진 자에게서 거둔 것. 하나를 주머니에 넣으세요. (체력 6 회복)`,ks.map(k=>[`<img src="${ICON[RG[k].t]}" alt=""><b>${RG[k].n}</b><small>${RG[k].d}</small>`,()=>{run.deck.push(mkR(k));startFight()}]),'건너뛰기',startFight)}}
 function end(won){const gain=run.floor*4+(won?20:2);meta.echo+=gain;save();F=null;busy=false;
- show(won?'봉인이 풀렸다':'의식은 실패했다',`${won?'모든 의식을 마쳤습니다.':`의식 ${run.floor+1}에서 쓰러졌습니다.`} 잔향 ${gain}을 얻었습니다. 잔향은 죽어도 남습니다.`,[],'제단으로 돌아가기',title)}
+ show(won?'봉인이 풀렸다':'의식은 실패했다',`${won?'모든 의식을 마쳤습니다.':`의식 ${run.floor+1}에서 쓰러졌습니다.`} 잔향 ${gain} 획득. 잔향은 죽어도 남습니다.`,[],'제단으로 돌아가기',title)}
 function title(){const opts=UPG.map(u=>{const l=meta[u.k],c=u.cost(l),done=l>=u.max;
   return`<button data-u="${u.k}" ${done||meta.echo<c?'disabled':''}><span><b>${u.n}</b> ${'●'.repeat(l)}${'○'.repeat(u.max-l)}<br><small>${u.d}</small></span><span>${done?'완료':'잔향 '+c}</span></button>`}).join('');
  $('box').innerHTML=`<h1>흑마법진</h1><p>제단에 재료를 바쳐 무늬를 그리고, 그 무늬로 적을 무너뜨리세요. 다섯 번의 의식을 버티면 봉인이 풀립니다.</p><p class="serif" style="color:var(--ink)">스토리는 아직 정하지 않았습니다 (임시 문구)</p>
